@@ -208,6 +208,28 @@
       "type": "boolean",
       "default": false
     },
+    "assistMode": {
+      "type": "enumeration",
+      "enum": ["manual", "shadow", "auto"],
+      "default": "manual",
+      "description": "Application Assist mode. manual: the team reviews everything (normal). shadow: Auto Assist reads every application and records what it would decide, but decides nothing; the console shows its read after a person decides. auto: Auto Assist decides clear cases and emails applicants itself; unclear ones wait for a person. CV Improver is always manual."
+    },
+    "autoAssistUntil": {
+      "type": "datetime",
+      "description": "Optional. When set, Shadow/Auto switches itself back to Manual at this time (e.g. the end of a team break) and tells the staff Telegram group."
+    },
+    "autoAssistStrictness": {
+      "type": "enumeration",
+      "enum": ["careful", "balanced", "broad"],
+      "default": "balanced",
+      "description": "How sure Auto Assist must be before deciding on its own. careful: fewest automatic decisions, most accurate. balanced: about half decided automatically, about 94% (approvals) and 91% (not a match) agreeing with the team's past calls. broad: more automatic decisions, a little less accurate; useful for long breaks."
+    },
+    "autoAssistDelayMinutes": {
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "description": "Auto mode only: how long after submission Auto Assist waits before deciding, so a person on duty can still pick it up first."
+    },
     "autoSendCvReviewEmails": {
       "type": "boolean",
       "default": false

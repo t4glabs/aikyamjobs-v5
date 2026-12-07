@@ -114,6 +114,43 @@ export interface AdminApiTokenPermission extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface AdminAuditLog extends Struct.CollectionTypeSchema {
+  collectionName: 'strapi_audit_logs';
+  info: {
+    displayName: 'Audit Log';
+    pluralName: 'audit-logs';
+    singularName: 'audit-log';
+  };
+  options: {
+    draftAndPublish: false;
+    timestamps: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    action: Schema.Attribute.String & Schema.Attribute.Required;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    date: Schema.Attribute.DateTime & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'admin::audit-log'> &
+      Schema.Attribute.Private;
+    payload: Schema.Attribute.JSON;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    user: Schema.Attribute.Relation<'oneToOne', 'admin::user'>;
+  };
+}
+
 export interface AdminPermission extends Struct.CollectionTypeSchema {
   collectionName: 'admin_permissions';
   info: {
@@ -526,6 +563,15 @@ export interface ApiApplicationApplication extends Struct.CollectionTypeSchema {
       'manyToOne',
       'api::applicant.applicant'
     >;
+    assistAttempts: Schema.Attribute.Integer &
+      Schema.Attribute.Private &
+      Schema.Attribute.DefaultTo<0>;
+    assistRanAt: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    assistResult: Schema.Attribute.JSON & Schema.Attribute.Private;
+    assistStatus: Schema.Attribute.Enumeration<
+      ['proposed', 'auto_decided', 'needs_human', 'error']
+    > &
+      Schema.Attribute.Private;
     checklistAnswers: Schema.Attribute.JSON;
     checklistMax: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     checklistPercent: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
@@ -541,6 +587,10 @@ export interface ApiApplicationApplication extends Struct.CollectionTypeSchema {
     decisionEmailSent: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<false>;
     decisionNote: Schema.Attribute.Text;
+    decisionSource: Schema.Attribute.Enumeration<
+      ['human', 'auto_assist', 'star']
+    > &
+      Schema.Attribute.Private;
     fixBeforeSending: Schema.Attribute.Text;
     job: Schema.Attribute.Relation<'manyToOne', 'api::job.job'>;
     leadWithThese: Schema.Attribute.Text;
@@ -603,7 +653,8 @@ export interface ApiBlogBlog extends Struct.CollectionTypeSchema {
     internalTags: Schema.Attribute.Relation<
       'manyToMany',
       'api::internal-tag.internal-tag'
-    >;
+    > &
+      Schema.Attribute.Private;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::blog.blog'> &
       Schema.Attribute.Private;
@@ -676,7 +727,8 @@ export interface ApiCompanyCompany extends Struct.CollectionTypeSchema {
     internalTags: Schema.Attribute.Relation<
       'manyToMany',
       'api::internal-tag.internal-tag'
-    >;
+    > &
+      Schema.Attribute.Private;
     jobs: Schema.Attribute.Relation<'oneToMany', 'api::job.job'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -828,7 +880,8 @@ export interface ApiCourseCourse extends Struct.CollectionTypeSchema {
     internalTags: Schema.Attribute.Relation<
       'manyToMany',
       'api::internal-tag.internal-tag'
-    >;
+    > &
+      Schema.Attribute.Private;
     keywords: Schema.Attribute.JSON;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -938,6 +991,8 @@ export interface ApiCvUploadCvUpload extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     originalName: Schema.Attribute.String;
+    parsedAt: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    parsedCv: Schema.Attribute.JSON & Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -1015,7 +1070,8 @@ export interface ApiJobJob extends Struct.CollectionTypeSchema {
     internalTags: Schema.Attribute.Relation<
       'manyToMany',
       'api::internal-tag.internal-tag'
-    >;
+    > &
+      Schema.Attribute.Private;
     jobType: Schema.Attribute.Enumeration<
       ['full-time', 'part-time', 'contract', 'internship', 'fellowship']
     > &
@@ -1141,6 +1197,21 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
     applicationsNotifyEmail: Schema.Attribute.Email;
     applyConfirmationCopy: Schema.Attribute.Text &
       Schema.Attribute.DefaultTo<"Thanks for applying with aikyamjobs. Our team will carefully review your interest within 24 hours and get back to you by email. Please don't submit again for this role.">;
+    assistMode: Schema.Attribute.Enumeration<['manual', 'shadow', 'auto']> &
+      Schema.Attribute.DefaultTo<'manual'>;
+    autoAssistDelayMinutes: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<60>;
+    autoAssistStrictness: Schema.Attribute.Enumeration<
+      ['careful', 'balanced', 'broad']
+    > &
+      Schema.Attribute.DefaultTo<'balanced'>;
+    autoAssistUntil: Schema.Attribute.DateTime;
     autoSendCvReviewEmails: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<false>;
     autoSendDecisionEmails: Schema.Attribute.Boolean &
@@ -1418,6 +1489,9 @@ export interface PluginContentReleasesRelease
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    failureReason: Schema.Attribute.Enumeration<
+      ['missed_schedule', 'failed_before_upgrade']
+    >;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -1426,13 +1500,21 @@ export interface PluginContentReleasesRelease
       Schema.Attribute.Private;
     name: Schema.Attribute.String & Schema.Attribute.Required;
     publishedAt: Schema.Attribute.DateTime;
+    releaseCondition: Schema.Attribute.Enumeration<
+      ['all_or_nothing', 'allow_partial']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'all_or_nothing'>;
     releasedAt: Schema.Attribute.DateTime;
     scheduledAt: Schema.Attribute.DateTime;
     status: Schema.Attribute.Enumeration<
-      ['ready', 'blocked', 'failed', 'done', 'empty']
+      ['ready', 'blocked', 'failed', 'done', 'partial', 'empty']
     > &
       Schema.Attribute.Required;
     timezone: Schema.Attribute.String;
+    totalPublishedEntries: Schema.Attribute.Integer;
+    totalSkippedEntries: Schema.Attribute.Integer;
+    totalUnpublishedEntries: Schema.Attribute.Integer;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -1471,7 +1553,19 @@ export interface PluginContentReleasesReleaseAction
       'plugin::content-releases.release-action'
     > &
       Schema.Attribute.Private;
+    outcome: Schema.Attribute.Enumeration<
+      [
+        'published',
+        'unpublished',
+        'skipped_invalid',
+        'skipped_not_approved',
+        'skipped_error',
+        'skipped_held',
+        'skipped_missed',
+      ]
+    >;
     publishedAt: Schema.Attribute.DateTime;
+    reason: Schema.Attribute.JSON;
     release: Schema.Attribute.Relation<
       'manyToOne',
       'plugin::content-releases.release'
@@ -1896,6 +1990,7 @@ declare module '@strapi/strapi' {
     export interface ContentTypeSchemas {
       'admin::api-token': AdminApiToken;
       'admin::api-token-permission': AdminApiTokenPermission;
+      'admin::audit-log': AdminAuditLog;
       'admin::permission': AdminPermission;
       'admin::role': AdminRole;
       'admin::session': AdminSession;

@@ -217,6 +217,7 @@ module.exports = createCoreController('api::application.application', ({ strapi 
       data.reviewerPercent = snapshot.percent;
       data.decisionNote = 'Auto-approved — star candidate, skips gated review.';
       data.decisionAt = new Date();
+      data.decisionSource = 'star';
     }
 
     let application;
@@ -243,6 +244,13 @@ module.exports = createCoreController('api::application.application', ({ strapi 
       data.decisionBy = null;
       data.decisionByAdminEmail = null;
       data.decisionEmailSent = false;
+      // A reapplication is a fresh read: clear the previous decision's source
+      // and Auto Assist state so the worker picks it up again.
+      if (!isStarAutoApprove) data.decisionSource = null;
+      data.assistStatus = null;
+      data.assistResult = null;
+      data.assistAttempts = 0;
+      data.assistRanAt = null;
       application = await strapi.documents('api::application.application').update({
         documentId: existing.documentId,
         data,
@@ -266,11 +274,14 @@ module.exports = createCoreController('api::application.application', ({ strapi 
         applicant: full,
         reviewerFirstName: null,
       })
-        .then(() =>
-          strapi.documents('api::application.application').update({
-            documentId: application.documentId,
-            data: { decisionEmailSent: true },
-          })
+        .then((sent) =>
+          // Only mark it sent if Mailgun actually accepted it.
+          sent && sent.ok === true
+            ? strapi.documents('api::application.application').update({
+                documentId: application.documentId,
+                data: { decisionEmailSent: true },
+              })
+            : strapi.log.warn(`[apply] star auto-approve email not sent for application ${application.id}`)
         )
         .catch((err) => strapi.log.error('[apply] star auto-approve decision email failed', err));
     }
@@ -379,6 +390,9 @@ module.exports = createCoreController('api::application.application', ({ strapi 
         : null,
       recommendations,
       canReapply,
+      // Lets the results page say an assist tool helped; who exactly decided
+      // stays internal.
+      assisted: application.decisionSource === 'auto_assist',
     };
   },
 

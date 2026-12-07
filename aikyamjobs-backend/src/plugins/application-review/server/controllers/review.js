@@ -1,14 +1,38 @@
 'use strict';
 
-const { scoreChecklist } = require('../../../../utils/apply');
-const { sendDecisionEmail } = require('../../../../utils/decisionEmail');
 const { idToDocumentId } = require('../../../../utils/resolveDocumentId');
-const { getSiteSettings } = require('../../../../utils/siteSettings');
+const { recordDecision } = require('../../../../utils/applicationDecision');
 
 const STRAPI_PUBLIC_URL =
   process.env.STRAPI_PUBLIC_URL || process.env.PUBLIC_URL || 'http://localhost:1337';
 const DECIDABLE_STATUSES = ['approved', 'rejected_with_tips'];
 const PENDING_STATUSES = ['submitted', 'under_review'];
+
+/**
+ * Who made the call, for the console: a named person, Auto Assist, or the
+ * star-candidate fast path. Decisions from before decisionSource existed
+ * (Dec 2026) are attributed from decisionByAdminEmail / the star note.
+ */
+function decidedBy(app, namesByEmail) {
+  if (!app.decisionAt) return null;
+  if (app.decisionSource === 'auto_assist') return { kind: 'auto', label: 'Auto Assist' };
+  if (app.decisionSource === 'star' || /star candidate/i.test(app.decisionNote || '')) {
+    return { kind: 'star', label: 'Star candidate (auto)' };
+  }
+  const email = app.decisionByAdminEmail;
+  const label = (email && namesByEmail.get(email)) || email || 'Team';
+  return { kind: 'person', label, overrodeAuto: app.assistStatus === 'auto_decided' };
+}
+
+async function adminNames(emails) {
+  const unique = [...new Set(emails.filter(Boolean))];
+  if (!unique.length) return new Map();
+  const users = await strapi.db.query('admin::user').findMany({
+    where: { email: { $in: unique } },
+    select: ['email', 'firstname', 'lastname'],
+  });
+  return new Map(users.map((u) => [u.email, [u.firstname, u.lastname].filter(Boolean).join(' ') || u.email]));
+}
 
 function absoluteMediaUrl(url) {
   if (!url) return null;
@@ -30,6 +54,35 @@ async function loadFull(id) {
   });
 }
 
+/**
+ * Auto Assist's read for the detail screen. Anti-anchoring, like the
+ * applicant self-score: a Shadow proposal stays hidden until a person has
+ * decided; for one Auto Assist left for a person, only the reason shows.
+ */
+function assistView(app, decided) {
+  if (!app.assistStatus) return null;
+  const r = app.assistResult || {};
+  if (!decided) {
+    if (app.assistStatus === 'proposed') return { status: 'proposed', hidden: true, ranAt: app.assistRanAt };
+    return { status: app.assistStatus, reasons: r.reasons || [], ranAt: app.assistRanAt };
+  }
+  return {
+    status: app.assistStatus,
+    ranAt: app.assistRanAt,
+    mode: r.mode || null,
+    proposal: r.decision || null,
+    pApprove: typeof r.pApprove === 'number' ? r.pApprove : null,
+    strictness: r.thresholds?.strictness || null,
+    shortlist: typeof r.shortlist === 'number' ? r.shortlist : null,
+    reasons: r.reasons || [],
+    items: (r.items || []).map((i) => ({ label: i.label, required: i.required, kind: i.kind, autoTick: i.autoTick, prob: i.prob, detail: i.detail || null })),
+    tips: r.tips ? { source: r.tips.source, leadWithThese: r.tips.leadWithThese, fixBeforeSending: r.tips.fixBeforeSending } : null,
+    overridden: r.overridden || null,
+    agreesWithDecision:
+      r.decision === 'approved' || r.decision === 'rejected_with_tips' ? (r.decision === 'approved') === (app.status === 'approved') : null,
+  };
+}
+
 module.exports = {
   /**
    * The review queue. Defaults to what's pending (not yet decided); pass
@@ -45,7 +98,16 @@ module.exports = {
   async queue(ctx) {
     const status = ctx.query.status || 'pending';
     const filters =
-      status === 'all' ? {} : status === 'pending' ? { status: { $in: PENDING_STATUSES } } : { status };
+      status === 'all'
+        ? {}
+        : status === 'pending'
+          ? { status: { $in: PENDING_STATUSES } }
+          : status === 'needs_human'
+            ? // Auto Assist looked at these and left them for a person.
+              { status: { $in: PENDING_STATUSES }, assistStatus: 'needs_human' }
+            : status === 'auto'
+              ? { decisionSource: 'auto_assist' }
+              : { status };
 
     const page = Math.max(1, parseInt(ctx.query.page, 10) || 1);
     const pageSize = Math.max(1, parseInt(ctx.query.pageSize, 10) || 20);
@@ -67,6 +129,8 @@ module.exports = {
       strapi.documents('api::application.application').count({ filters }),
     ]);
 
+    const namesByEmail = await adminNames(applications.map((a) => a.decisionByAdminEmail));
+
     ctx.body = {
       queue: applications.map((a) => ({
         id: a.id,
@@ -81,6 +145,8 @@ module.exports = {
         hasRequiredMissing: !!(a.checklistAnswers?.requiredMissing?.length),
         submittedAt: a.submittedAt,
         decisionAt: a.decisionAt,
+        decidedBy: decidedBy(a, namesByEmail),
+        assistStatus: a.assistStatus || null,
       })),
       pagination: { page, pageSize, total, pageCount: Math.max(1, Math.ceil(total / pageSize)) },
     };
@@ -99,9 +165,12 @@ module.exports = {
     if (!app) return ctx.notFound();
 
     const decided = !!app.decisionAt;
+    const namesByEmail = await adminNames([app.decisionByAdminEmail]);
 
     ctx.body = {
       id: app.id,
+      decidedBy: decidedBy(app, namesByEmail),
+      assist: assistView(app, decided),
       status: app.status,
       submittedAt: app.submittedAt,
       consent: app.consent,
@@ -202,52 +271,25 @@ module.exports = {
     const app = await loadFull(ctx.params.id);
     if (!app) return ctx.notFound();
 
-    const checklist = app.job?.requirementChecklist || [];
-    const snapshot = scoreChecklist(checklist, reviewerChecked);
-
-    const updated = await strapi.documents('api::application.application').update({
-      documentId: app.documentId,
-
-      data: {
-        status: decision,
-        reviewerChecklistAnswers: snapshot,
-        reviewerScore: snapshot.score,
-        reviewerMax: snapshot.max,
-        reviewerPercent: snapshot.percent,
-        leadWithThese: leadWithThese || null,
-        fixBeforeSending: fixBeforeSending || null,
-        personalTouch: personalTouch || null,
-        decisionNote: decisionNote || null,
-        decisionByAdminEmail: ctx.state.user?.email || null,
-        decisionAt: new Date(),
-        // Reset on every decision so a re-decide/correction can't inherit a
-        // stale "already emailed" flag from a previous decision; the auto-send
-        // block below flips it back to true only if THIS decision's email
-        // actually goes out.
-        decisionEmailSent: false,
-      }
+    // Shared with Auto Assist: same record, same email, same results page.
+    // A person re-deciding an auto decision overrides it; that is counted
+    // (assistOverridden) so Auto Assist's mistakes show up in the digest.
+    const wasAuto = app.decisionSource === 'auto_assist';
+    const { updated, snapshot, emailSent, autoSendEnabled } = await recordDecision(strapi, {
+      app,
+      decision,
+      reviewerChecked,
+      leadWithThese,
+      fixBeforeSending,
+      personalTouch,
+      decisionNote,
+      source: 'human',
+      reviewer: { email: ctx.state.user?.email || null, firstName: ctx.state.user?.firstname || null },
+      extraData:
+        wasAuto && app.assistResult
+          ? { assistResult: { ...app.assistResult, overridden: { at: new Date().toISOString(), from: app.status, to: decision } } }
+          : {},
     });
-
-    let emailSent = false;
-    const settings = await getSiteSettings(strapi);
-    if (settings?.autoSendDecisionEmails) {
-      try {
-        await sendDecisionEmail({
-          application: updated,
-          job: app.job,
-          applicant: app.applicant,
-          reviewerFirstName: ctx.state.user?.firstname || null,
-          reviewerEmail: ctx.state.user?.email || null,
-        });
-        emailSent = true;
-        await strapi.documents('api::application.application').update({
-          documentId: app.documentId,
-          data: { decisionEmailSent: true },
-        });
-      } catch (err) {
-        strapi.log.error('[application-review] decision email failed', err);
-      }
-    }
 
     ctx.body = {
       ok: true,
@@ -256,7 +298,7 @@ module.exports = {
       reviewerMax: snapshot.max,
       reviewerPercent: snapshot.percent,
       emailSent,
-      autoSendEnabled: !!settings?.autoSendDecisionEmails,
+      autoSendEnabled,
     };
   },
 };

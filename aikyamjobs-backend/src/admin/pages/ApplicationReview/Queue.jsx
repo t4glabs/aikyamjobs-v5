@@ -20,10 +20,46 @@ import { Page, Layouts, useFetchClient, useNotification } from '@strapi/strapi/a
 
 const TABS = [
   { key: 'pending', label: 'Needs review' },
+  { key: 'needs_human', label: 'Needs a person' },
   { key: 'approved', label: 'Approved' },
   { key: 'rejected_with_tips', label: 'Not a match' },
+  { key: 'auto', label: 'Decided by Auto Assist' },
   { key: 'all', label: 'All' },
 ];
+
+const STATUS_LABELS = {
+  submitted: 'Pending',
+  under_review: 'Pending',
+  approved: 'Approved',
+  rejected_with_tips: 'Not a match',
+  rejected: 'Not a match',
+  withdrawn: 'Withdrawn',
+};
+
+// Who made the call: a named person, Auto Assist or the star fast path.
+// For pending ones, whether Auto Assist already flagged it for a person.
+const DecidedBy = ({ item }) => {
+  const d = item.decidedBy;
+  if (!d) {
+    if (item.assistStatus === 'needs_human') {
+      return <Badge backgroundColor="warning100" textColor="warning700">🙋 Needs a person</Badge>;
+    }
+    if (item.assistStatus === 'proposed') {
+      return <Typography variant="pi" textColor="neutral600">Auto Assist has read it</Typography>;
+    }
+    return <Typography variant="pi" textColor="neutral500">—</Typography>;
+  }
+  if (d.kind === 'auto') return <Badge backgroundColor="secondary100" textColor="secondary700">🤖 Auto Assist</Badge>;
+  if (d.kind === 'star') return <Badge backgroundColor="warning100" textColor="warning700">⭐ Star (auto)</Badge>;
+  return (
+    <Box>
+      <Typography>👤 {d.label}</Typography>
+      {d.overrodeAuto && (
+        <Typography variant="pi" textColor="neutral600" as="p">changed Auto Assist&rsquo;s call</Typography>
+      )}
+    </Box>
+  );
+};
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -102,7 +138,7 @@ const Queue = ({ onSelect }) => {
         ) : queue.length === 0 ? (
           <EmptyStateLayout content="Nothing here right now." />
         ) : (
-          <Table colCount={8} rowCount={queue.length}>
+          <Table colCount={9} rowCount={queue.length}>
             <Thead>
               <Tr>
                 <Th><Typography variant="sigma">Applicant</Typography></Th>
@@ -112,6 +148,7 @@ const Queue = ({ onSelect }) => {
                 <Th><Typography variant="sigma">CV Mindmap</Typography></Th>
                 <Th><Typography variant="sigma">Submitted</Typography></Th>
                 <Th><Typography variant="sigma">Status</Typography></Th>
+                <Th><Typography variant="sigma">Decided by</Typography></Th>
                 <Th><VisuallyHiddenLabel /></Th>
               </Tr>
             </Thead>
@@ -165,8 +202,11 @@ const Queue = ({ onSelect }) => {
                             : 'primary700'
                       }
                     >
-                      {item.status}
+                      {STATUS_LABELS[item.status] || item.status}
                     </Badge>
+                  </Td>
+                  <Td>
+                    <DecidedBy item={item} />
                   </Td>
                   <Td>
                     <Button variant="tertiary" onClick={() => onSelect(item.id)}>

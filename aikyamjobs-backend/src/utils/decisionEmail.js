@@ -35,10 +35,21 @@ function personalTouchLines(application) {
  * record here (server-side), bypassing the public API's stripping of
  * applicationUrl/applicationEmail for gated jobs.
  */
-async function composeDecisionEmail({ application, job, applicant, reviewerFirstName, reviewerEmail }) {
+async function composeDecisionEmail({
+  application,
+  job,
+  applicant,
+  reviewerFirstName,
+  reviewerEmail,
+  variant = 'human',
+  allowReapply = false,
+}) {
   const readUrl = `${FRONTEND_URL}/apply/read/${application.id}`;
   const notifyEmail = await getNotifyEmail();
-  const signedBy = reviewerFirstName || 'The aikyamjobs team';
+  // Auto Assist decisions speak as the team and say an assist tool helped:
+  // no line may suggest a person personally read the CV when none did.
+  const isAuto = variant === 'auto';
+  const signedBy = isAuto ? 'The aikyamjobs team' : reviewerFirstName || 'The aikyamjobs team';
   const firstName = (applicant.name || '').trim().split(/\s+/)[0] || 'there';
   const companySuffix = job.company?.name ? ` at ${job.company.name}` : '';
 
@@ -55,7 +66,9 @@ async function composeDecisionEmail({ application, job, applicant, reviewerFirst
       '',
       `Thank you for choosing aikyamjobs to improve your CV and chances for ${job.title}${companySuffix}!`,
       '',
-      'I spent some time going through the CV you shared, and a few things really stood out:',
+      isAuto
+        ? 'We read the CV you shared against what this role needs, with help from our Application Assist tool, and a few things stood out:'
+        : 'I spent some time going through the CV you shared, and a few things really stood out:',
       ...(strengths.length ? ['', ...strengths] : []),
       ...personalTouchLines(application),
       '',
@@ -66,7 +79,9 @@ async function composeDecisionEmail({ application, job, applicant, reviewerFirst
       `For a closer look at how the CV compared to what the role needs, here's the full breakdown:`,
       `👉 ${readUrl}`,
       '',
-      "Wishing you the very best with the application! If any questions come up along the way, just reply to this email, it comes straight to me and I'm happy to help.",
+      isAuto
+        ? 'Wishing you the very best with the application! If any questions come up along the way, just reply to this email and our team will get back to you.'
+        : "Wishing you the very best with the application! If any questions come up along the way, just reply to this email, it comes straight to me and I'm happy to help.",
       '',
       'Stay Connected with aikyamjobs',
       `Subscribe to our curated job alerts: ${FRONTEND_URL}/subscribe`,
@@ -79,7 +94,7 @@ async function composeDecisionEmail({ application, job, applicant, reviewerFirst
 
     return {
       to: applicant.email,
-      replyTo: reviewerEmail || notifyEmail,
+      replyTo: (!isAuto && reviewerEmail) || notifyEmail,
       subject: `Your CV is a match for ${job.title}, here's the apply link`,
       text: lines.join('\n').replace(/\n{3,}/g, '\n\n'),
     };
@@ -100,19 +115,27 @@ async function composeDecisionEmail({ application, job, applicant, reviewerFirst
       '',
       `Thank you for choosing aikyamjobs to improve your CV and chances for ${job.title}${companySuffix}!`,
       '',
-      "I went through the CV shared with us, and here's what stood out:",
+      isAuto
+        ? "We read the CV you shared against what this role needs, with help from our Application Assist tool. Here's what stood out:"
+        : "I went through the CV shared with us, and here's what stood out:",
       '',
-      'Three things that are strong in the CV:',
+      isAuto ? "What's strong in the CV:" : 'Three things that are strong in the CV:',
       ...strengths,
       '',
-      'Three areas where the CV could be strengthened:',
+      isAuto ? 'Where the CV could be strengthened:' : 'Three areas where the CV could be strengthened:',
       ...growthAreas,
       ...personalTouchLines(application),
     ];
 
+    // Auto mode runs while the team is away, so it can't promise a person
+    // will read an emailed CV; when reapplying is open, point to that instead.
+    const reapplyLine =
+      isAuto && allowReapply && job.slug
+        ? `The shared CV needs some improvement to be a strong fit for this role. Once you've updated it, you can upload the new version and apply again here, and we'll take another look: ${FRONTEND_URL}/jobs/${job.slug}/apply`
+        : "The shared CV needs some improvement to be a strong fit for this role. Please feel free to share an updated version here in this email if you'd like us to take another look, once you do, we'll review it again and share the job link so you can apply.";
     lines.push(
       '',
-      "The shared CV needs some improvement to be a strong fit for this role. Please feel free to share an updated version here in this email if you'd like us to take another look, once you do, we'll review it again and share the job link so you can apply.",
+      reapplyLine,
       '',
       "In the meantime, here's how the CV compared to what the role needs:",
       `👉 ${readUrl}`
@@ -150,8 +173,10 @@ async function composeDecisionEmail({ application, job, applicant, reviewerFirst
 /** Composes and actually sends. The only function in this file that touches the network. */
 async function sendDecisionEmail(params) {
   const message = await composeDecisionEmail(params);
-  if (!message) return;
-  await sendEmail(message);
+  if (!message) return { skipped: true };
+  // sendEmail never throws: it reports { ok }, or { skipped } with no Mailgun
+  // credentials. Callers use this to record whether the email really went.
+  return sendEmail(message);
 }
 
 module.exports = { sendDecisionEmail, composeDecisionEmail };

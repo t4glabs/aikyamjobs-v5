@@ -171,6 +171,8 @@ export interface ReadResult {
   fixBeforeSending?: string | null;
   applyTarget?: { url: string | null; email: string | null } | null;
   recommendations?: Array<{ title: string; slug: string }>;
+  /** True when Auto Assist made this decision (the page says an assist tool helped). */
+  assisted?: boolean;
   canReapply?: boolean;
 }
 

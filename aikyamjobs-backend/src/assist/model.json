@@ -1,0 +1,40 @@
+{
+  "_about": "Auto Assist decision model: logistic regression over Jev-derived features, fitted 2026-12-07 on 1,340 past Application Assist decisions made by the team (Sep-Dec 2026). Coefficients apply to standardised features ((x - mean) / std). Refit with scripts/assist-backtest.js when the questions in questions.js, the Jev model version or the team's decision habits change; bump version together with config.VERSION.",
+  "version": "assist-1",
+  "jevModel": "jev-1.14.0",
+  "features": [
+    "shortlist",
+    "selfPercent",
+    "minRequiredEvidence",
+    "yearsRatio",
+    "overqualified"
+  ],
+  "mean": [
+    1.095791,
+    0.834993,
+    0.335,
+    0.91228,
+    0.281784
+  ],
+  "std": [
+    0.660484,
+    0.234189,
+    0.343785,
+    0.576242,
+    0.346842
+  ],
+  "coef": [
+    0.910249,
+    0.697334,
+    0.464221,
+    0.251769,
+    0.323285
+  ],
+  "intercept": 1.406898,
+  "evaluation": {
+    "trainedOn": 1340,
+    "cvAuc": 0.855,
+    "timeSplitAuc": 0.826,
+    "note": "5-fold cross-validation agreement with the team's actual decisions: approve>=0.85 -> 94.1% agree, reject<=0.15 -> 90.8% agree, about half of applications decided automatically."
+  }
+}

@@ -32,6 +32,15 @@
     "counted": {
       "type": "boolean",
       "default": true
+    },
+    "parsedCv": {
+      "type": "json",
+      "private": true,
+      "description": "Auto Assist's parsed, REDACTED reading of this CV (sections, roles with dates, layout facts; no name, contact details or personal block). Cached so each CV is read once; rebuilt when the parser version changes."
+    },
+    "parsedAt": {
+      "type": "datetime",
+      "private": true
     }
   }
 }

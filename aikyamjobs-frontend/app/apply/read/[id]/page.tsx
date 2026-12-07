@@ -190,6 +190,9 @@ function ResultView({ result }: { result: ReadResult }) {
         <div>
           <p className="text-2xl font-bold text-gray-900">{result.reviewerPercent}%</p>
           <p className="text-xs text-gray-500">our read</p>
+          {result.assisted && (
+            <p className="mt-1 text-[11px] text-gray-500">with help from our Application Assist tool</p>
+          )}
         </div>
         <p className="text-sm text-gray-600">
           Requirement by requirement, below — where we ticked more than you did, your CV proves more

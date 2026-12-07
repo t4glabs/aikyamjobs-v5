@@ -16,6 +16,7 @@ import {
 } from '@strapi/design-system';
 import StarCandidateControl from './StarCandidateControl';
 import CvMindmapControl from './CvMindmapControl';
+import AssistPanel from './AssistPanel';
 
 import { Page, Layouts, useFetchClient, useNotification } from '@strapi/strapi/admin';
 
@@ -117,8 +118,16 @@ const Detail = ({ id, onBack }) => {
 
   if (isLoading || !data) return <Page.Loading />;
 
-  const { job, applicant, cv, applicantChecklist, decision, previousDecisionSummary } = data;
+  const { job, applicant, cv, applicantChecklist, decision, previousDecisionSummary, decidedBy, assist } = data;
   const alreadyDecided = !!decision;
+  const outcomeLabel = data.status === 'approved' ? 'Good match' : 'Not a match';
+  const byLabel = !decidedBy
+    ? ''
+    : decidedBy.kind === 'auto'
+      ? 'by 🤖 Auto Assist'
+      : decidedBy.kind === 'star'
+        ? 'by ⭐ the star-candidate fast path'
+        : `by 👤 ${decidedBy.label}`;
   const noApplyTarget = !job.applicationUrl && !job.applicationEmail;
 
   return (
@@ -139,17 +148,17 @@ const Detail = ({ id, onBack }) => {
           {alreadyDecided && (
             <Alert
               variant={decision.reviewerPercent >= 50 ? 'success' : 'default'}
-              title={`Already decided — ${new Date(decision.decisionAt).toLocaleString('en-IN')}`}
+              title={`${outcomeLabel}, decided ${byLabel} · ${new Date(decision.decisionAt).toLocaleString('en-IN')}`}
             >
-              {decision.decisionNote
-                ? decision.decisionNote
-                : `Reviewed by ${decision.decisionByAdminEmail || 'someone'}. `}
+              {decision.decisionNote ? `${decision.decisionNote} ` : ''}
               {decision.decisionEmailSent
                 ? ' The outcome email was sent.'
                 : ' The outcome email was NOT sent (auto-email is off, or it failed — check with the applicant manually).'}
               {' You can change and re-save the decision below if needed.'}
             </Alert>
           )}
+
+          <AssistPanel assist={assist} />
 
           {noApplyTarget && (
             <Alert variant="warning" title="No apply link on file">

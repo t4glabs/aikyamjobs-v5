@@ -112,6 +112,32 @@
     },
     "decisionAt": {
       "type": "datetime"
+    },
+    "decisionSource": {
+      "type": "enumeration",
+      "enum": ["human", "auto_assist", "star"],
+      "private": true,
+      "description": "Who made the decision: a person in the review console, Auto Assist, or the star-candidate fast path. Empty on decisions made before 2026-12 (all by a person, apart from star auto-approvals)."
+    },
+    "assistStatus": {
+      "type": "enumeration",
+      "enum": ["proposed", "auto_decided", "needs_human", "error"],
+      "private": true,
+      "description": "Auto Assist state. proposed = Shadow mode read, waiting for a person; auto_decided = Auto mode decided and emailed; needs_human = Auto Assist would not decide this one (see assistResult.reasons); error = last run failed, retried by the worker."
+    },
+    "assistResult": {
+      "type": "json",
+      "private": true,
+      "description": "Auto Assist's full read: per-checklist-item evidence, fit, guards, proposed decision, drafted tips, model versions, timings. Never sent to the applicant."
+    },
+    "assistAttempts": {
+      "type": "integer",
+      "default": 0,
+      "private": true
+    },
+    "assistRanAt": {
+      "type": "datetime",
+      "private": true
     }
   }
 }

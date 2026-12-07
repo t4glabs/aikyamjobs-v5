@@ -163,4 +163,32 @@ module.exports = {
       rule: '0 0 * * *',
     },
   },
+
+  /**
+   * Auto Assist worker (src/assist/run.js). Does nothing while Site Settings >
+   * Assist mode is Manual. Every 10 minutes it reads new applications (Shadow)
+   * or decides the clear ones and emails them (Auto). Lazy require so a
+   * problem in Auto Assist can never stop the other cron tasks loading.
+   */
+  autoAssist: {
+    task: async ({ strapi }) => require('../src/assist/run').runCycle(strapi),
+    options: {
+      rule: '*/10 * * * *',
+    },
+  },
+
+  /** Daily Application Assist summary to the staff Telegram group, 9am IST. */
+  autoAssistDigest: {
+    task: async ({ strapi }) => {
+      try {
+        await require('../src/assist/run').sendDigest(strapi);
+      } catch (err) {
+        strapi.log.error('[auto-assist] daily summary failed', err);
+      }
+    },
+    options: {
+      rule: '0 9 * * *',
+      tz: 'Asia/Kolkata',
+    },
+  },
 };
