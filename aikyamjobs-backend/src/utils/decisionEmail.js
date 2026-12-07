@@ -115,16 +115,28 @@ async function composeDecisionEmail({
       '',
       `Thank you for choosing aikyamjobs to improve your CV and chances for ${job.title}${companySuffix}!`,
       '',
-      isAuto
-        ? "We read the CV you shared against what this role needs, with help from our Application Assist tool. Here's what stood out:"
-        : "I went through the CV shared with us, and here's what stood out:",
-      '',
-      isAuto ? "What's strong in the CV:" : 'Three things that are strong in the CV:',
-      ...strengths,
-      '',
-      isAuto ? 'Where the CV could be strengthened:' : 'Three areas where the CV could be strengthened:',
-      ...growthAreas,
-      ...personalTouchLines(application),
+      ...(isAuto
+        ? [
+            'We read the CV you shared against what this role needs, with help from our Application Assist tool.',
+            // The personal line goes first, the way the team writes these.
+            ...(application.personalTouch ? ['', application.personalTouch.trim()] : []),
+            '',
+            'What stood out to us:',
+            ...strengths,
+            '',
+            'What could make the CV stronger:',
+            ...growthAreas,
+          ]
+        : [
+            "I went through the CV shared with us, and here's what stood out:",
+            '',
+            'Three things that are strong in the CV:',
+            ...strengths,
+            '',
+            'Three areas where the CV could be strengthened:',
+            ...growthAreas,
+            ...personalTouchLines(application),
+          ]),
     ];
 
     // Auto mode runs while the team is away, so it can't promise a person

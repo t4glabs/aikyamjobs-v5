@@ -76,7 +76,9 @@ function assistView(app, decided) {
     shortlist: typeof r.shortlist === 'number' ? r.shortlist : null,
     reasons: r.reasons || [],
     items: (r.items || []).map((i) => ({ label: i.label, required: i.required, kind: i.kind, autoTick: i.autoTick, prob: i.prob, detail: i.detail || null })),
-    tips: r.tips ? { source: r.tips.source, leadWithThese: r.tips.leadWithThese, fixBeforeSending: r.tips.fixBeforeSending } : null,
+    tips: r.tips
+      ? { source: r.tips.source, personalTouch: r.tips.personalTouch || null, leadWithThese: r.tips.leadWithThese, fixBeforeSending: r.tips.fixBeforeSending }
+      : null,
     overridden: r.overridden || null,
     agreesWithDecision:
       r.decision === 'approved' || r.decision === 'rejected_with_tips' ? (r.decision === 'approved') === (app.status === 'approved') : null,

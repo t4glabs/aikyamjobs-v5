@@ -147,7 +147,14 @@ async function draftTips({ decision, result, cv, job, items }) {
         requirements,
         cv: result.cvState,
       });
-      return { source: 'claude', leadWithThese: t.leadWithThese, fixBeforeSending: t.fixBeforeSending, model: t.model, usage: t.usage };
+      return {
+        source: 'claude',
+        leadWithThese: t.leadWithThese,
+        fixBeforeSending: t.fixBeforeSending,
+        personalTouch: t.personalTouch,
+        model: t.model,
+        usage: t.usage,
+      };
     } catch (err) {
       notify.error({ message: `Tip writer failed, using pre-written tips: ${err.message}` });
     }
@@ -208,7 +215,8 @@ async function processApplication(strapi, documentId, { mode, settings }) {
       reviewerChecked: result.reviewerChecked,
       leadWithThese: tips.leadWithThese,
       fixBeforeSending: tips.fixBeforeSending,
-      personalTouch: null,
+      // Only set for not-a-match (the team's warm opening line); null otherwise.
+      personalTouch: tips.personalTouch || null,
       decisionNote: `Decided by Auto Assist: approve likelihood ${pct}% (${result.thresholds.strictness}). Override any time from this screen.`,
       source: 'auto_assist',
       extraData: { ...assistFields, assistStatus: 'auto_decided' },
