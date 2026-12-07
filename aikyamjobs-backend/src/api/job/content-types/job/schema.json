@@ -53,6 +53,11 @@
     "applicationEmail": {
       "type": "email"
     },
+    "applyInstructions": {
+      "type": "text",
+      "private": true,
+      "description": "Optional. Extra steps to apply that the job asks for, e.g. \"Email nanjegowda@dreamadream.org with the job title in the subject line, your CV and a cover letter.\" Shown to an applicant only once they are approved: in the approval email (sent by a person or by Auto Assist) and on their results page. Never in the public API. Tip: when gating a job and replacing its how-to-apply section with the standard line, paste the original steps here. Leave empty when sending the CV is all that's needed."
+    },
     "applyMode": {
       "type": "enumeration",
       "enum": ["auto", "external", "gated"],

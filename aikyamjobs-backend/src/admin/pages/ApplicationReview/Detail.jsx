@@ -128,7 +128,7 @@ const Detail = ({ id, onBack }) => {
       : decidedBy.kind === 'star'
         ? 'by ⭐ the star-candidate fast path'
         : `by 👤 ${decidedBy.label}`;
-  const noApplyTarget = !job.applicationUrl && !job.applicationEmail;
+  const noApplyTarget = !job.applicationUrl && !job.applicationEmail && !job.applyInstructions;
 
   return (
     <Main>
@@ -159,6 +159,12 @@ const Detail = ({ id, onBack }) => {
           )}
 
           <AssistPanel assist={assist} />
+
+          {job.applyInstructions && (
+            <Alert variant="default" title="How to apply (sent with the approval email)">
+              {job.applyInstructions}
+            </Alert>
+          )}
 
           {noApplyTarget && (
             <Alert variant="warning" title="No apply link on file">

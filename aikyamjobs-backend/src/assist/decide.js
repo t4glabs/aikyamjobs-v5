@@ -136,7 +136,12 @@ function decide({ items, applicantChecked, answers, kindAnswers, holistic, years
   if (guards.injectionSuspected || (instructions != null && instructions > config.INSTRUCTIONS_IN_CV_MAX)) {
     guardReasons.push('The CV contains text aimed at the reviewer or an AI.');
   }
-  if (decision === 'approved' && !guards.hasApplyTarget) guardReasons.push('Would approve, but the job has no apply link or email on file.');
+  if (decision === 'approved' && !guards.hasApplyTarget) guardReasons.push('Would approve, but the job has no apply link, email or how-to-apply text on file.');
+  if (decision === 'approved' && guards.extraStepsUnrecorded) {
+    guardReasons.push(
+      'Would approve, but the job description asks for extra steps (like a cover letter, portfolio or email subject line) that are not in the job\'s "How to apply" field yet. Add them to the job, then approve.'
+    );
+  }
   if (guardReasons.length) {
     decision = 'needs_human';
     reasons.unshift(...guardReasons);
@@ -163,7 +168,7 @@ function decide({ items, applicantChecked, answers, kindAnswers, holistic, years
       kind: resolved[i].kind,
       ...(resolved[i].detail ? { detail: resolved[i].detail } : {}),
     })),
-    guards: { isCv, instructionsInCv: instructions, injectionSuspected: !!guards.injectionSuspected },
+    guards: { isCv, instructionsInCv: instructions, injectionSuspected: !!guards.injectionSuspected, extraStepsUnrecorded: !!guards.extraStepsUnrecorded },
   };
 }
 

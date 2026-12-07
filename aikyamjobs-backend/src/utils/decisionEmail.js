@@ -60,6 +60,23 @@ async function composeDecisionEmail({
         ? `mailto:${job.applicationEmail}`
         : null;
     const strengths = toBullets(application.leadWithThese);
+    // Job > applyInstructions: extra steps the organisation asks for (cover
+    // letter, subject line, portfolio...). Optional; only shown when filled.
+    // It can also stand in for the link when a job has instructions only.
+    const instructions = (job.applyInstructions || '').trim();
+    const applyLines = applyTarget
+      ? [
+          'The shared CV could be a good fit for this role. You can submit your application directly to the team here:',
+          `👉 ${applyTarget}`,
+          "(This is the organisation's direct application link, so the process will be completed on their platform.)",
+          ...(instructions ? ['', 'Before you apply, please note what this organisation asks for:', instructions] : []),
+        ]
+      : instructions
+        ? ["The shared CV could be a good fit for this role. Here's how to apply:", instructions]
+        : [
+            'The shared CV could be a good fit for this role. You can submit your application directly to the team here:',
+            "👉 There's no apply link on file for this role just yet — reply to this email and we'll sort it out for you.",
+          ];
 
     const lines = [
       `Dear ${firstName},`,
@@ -72,9 +89,7 @@ async function composeDecisionEmail({
       ...(strengths.length ? ['', ...strengths] : []),
       ...personalTouchLines(application),
       '',
-      'The shared CV could be a good fit for this role. You can submit your application directly to the team here:',
-      `👉 ${applyTarget || "There's no apply link on file for this role just yet — reply to this email and we'll sort it out for you."}`,
-      applyTarget ? "(This is the organisation's direct application link, so the process will be completed on their platform.)" : '',
+      ...applyLines,
       '',
       `For a closer look at how the CV compared to what the role needs, here's the full breakdown:`,
       `👉 ${readUrl}`,

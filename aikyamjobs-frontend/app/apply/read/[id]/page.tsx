@@ -272,6 +272,17 @@ function ResultView({ result }: { result: ReadResult }) {
         </div>
       )}
 
+      {isApproved && result.applyTarget?.instructions && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <p className="text-sm font-semibold text-amber-900">
+            {result.applyTarget.url || result.applyTarget.email
+              ? 'Before you apply, please note what this organisation asks for'
+              : 'How to apply'}
+          </p>
+          <p className="mt-1.5 whitespace-pre-line text-sm text-amber-900">{result.applyTarget.instructions}</p>
+        </div>
+      )}
+
       {isApproved && result.applyTarget && (result.applyTarget.url || result.applyTarget.email) && (
         <div className="pt-2">
           <a

@@ -147,6 +147,7 @@ async function main() {
     return { application, cvUpload };
   }
 
+  let restoreJob = async () => {};
   const reload = (documentId) =>
     app.documents('api::application.application').findOne({ documentId, populate: { cvUsed: true } });
 
@@ -192,6 +193,11 @@ async function main() {
     console.log('✓ console hides the shadow read before a decision');
 
     // ---------------------------------------------------------------- 2. Auto
+    // Give the job "How to apply" steps: an approval must carry them.
+    const INSTRUCTIONS = 'Email hr@example.org with a cover letter and the subject line "Application: Programme Manager".';
+    await app.documents('api::job.job').update({ documentId: job.documentId, data: { applyInstructions: INSTRUCTIONS } });
+    restoreJob = async () =>
+      app.documents('api::job.job').update({ documentId: job.documentId, data: { applyInstructions: job.applyInstructions || null } });
     const auto = await processApplication(app, application.documentId, {
       mode: 'auto',
       settings: { ...settings, assistMode: 'auto', autoAssistStrictness: 'broad' },
@@ -214,6 +220,19 @@ async function main() {
       assert.ok(/Application Assist tool/.test(mail.text), 'auto email says an assist tool helped');
       assert.ok(!/I spent some time|comes straight to me/.test(mail.text), 'auto email never claims a person read it');
       assert.ok(/The aikyamjobs team/.test(mail.text));
+      if (a.status === 'approved') {
+        assert.ok(mail.text.includes('Before you apply, please note') && mail.text.includes(INSTRUCTIONS), 'approval email carries the How to apply steps');
+        const instrOnly = await composeDecisionEmail({
+          application: full,
+          job: { ...full.job, applicationUrl: null, applicationEmail: null, applyInstructions: INSTRUCTIONS },
+          applicant: full.applicant,
+          variant: 'human',
+        });
+        assert.ok(instrOnly.text.includes("Here's how to apply:") && !/no apply link on file/.test(instrOnly.text), 'instructions stand in for a missing link');
+        const none = await composeDecisionEmail({ application: full, job: { ...full.job, applyInstructions: null }, applicant: full.applicant, variant: 'human' });
+        assert.ok(!/Before you apply/.test(none.text), 'nothing extra when the field is empty');
+        console.log('✓ approval emails carry "How to apply" only when the job has it');
+      }
       assert.ok(!/[—–]/.test(a.leadWithThese + a.fixBeforeSending), 'no em/en dashes in tips');
       console.log('✓ auto decided, wrote tips, honest email copy; not marked as emailed');
 
@@ -226,6 +245,10 @@ async function main() {
       const ctxRead = fakeCtx({ params: { id: a.id }, state: { applicant: { id: applicant.id } } });
       const readBody = await applicationCtl.read(ctxRead);
       assert.strictEqual(readBody.assisted, true, 'results page knows an assist tool helped');
+      if (a.status === 'approved') {
+        assert.strictEqual(readBody.applyTarget?.instructions, INSTRUCTIONS, 'results page reveals the How to apply steps once approved');
+        console.log('✓ results page shows "How to apply" to the approved applicant');
+      }
 
       // ---------------------------------------------------------- 3. Override
       const flipped = a.status === 'approved' ? 'rejected_with_tips' : 'approved';
@@ -265,6 +288,7 @@ async function main() {
     console.error('\n❌ TEST FAILED:', err);
     process.exitCode = 1;
   } finally {
+    await restoreJob().catch(() => {});
     for (const d of created.applications) await app.documents('api::application.application').delete({ documentId: d }).catch(() => {});
     for (const d of created.cvUploads) await app.documents('api::cv-upload.cv-upload').delete({ documentId: d }).catch(() => {});
     for (const f of created.files) await app.plugin('upload').service('upload').remove(f).catch(() => {});

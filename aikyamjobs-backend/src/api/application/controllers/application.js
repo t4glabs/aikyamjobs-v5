@@ -191,7 +191,7 @@ module.exports = createCoreController('api::application.application', ({ strapi 
     // project_gated_apply.md for the full rationale. Only kicks in if the job
     // actually has a real apply target on file; otherwise there'd be nothing
     // to send them, so it falls back to the normal pending flow.
-    const jobHasRealApplyTarget = !!(job.applicationUrl || job.applicationEmail);
+    const jobHasRealApplyTarget = !!(job.applicationUrl || job.applicationEmail || job.applyInstructions);
     const isStarAutoApprove = !!full.isStarCandidate && jobHasRealApplyTarget;
 
     const data = {
@@ -327,7 +327,10 @@ module.exports = createCoreController('api::application.application', ({ strapi 
 
           populate: {
             applicant: true,
-            job: { populate: { company: { fields: ['name'] } }, fields: ['title', 'slug', 'applicationUrl', 'applicationEmail'] },
+            // No `fields` allowlist: applyInstructions is private and Strapi 5
+            // refuses to select private fields that way. Only the fields
+            // picked out below ever reach the applicant.
+            job: { populate: { company: { fields: ['name'] } } },
           },
         })
       : null;
@@ -386,6 +389,8 @@ module.exports = createCoreController('api::application.application', ({ strapi 
         ? {
             url: application.job.applicationUrl || null,
             email: application.job.applicationEmail || null,
+            // Extra steps the organisation asks for, revealed with the link.
+            instructions: application.job.applyInstructions || null,
           }
         : null,
       recommendations,

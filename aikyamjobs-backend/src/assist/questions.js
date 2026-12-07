@@ -182,6 +182,26 @@ function buildRequests({ job, items, redacted }) {
   return { main: { state, questions: main }, holistic, kinds, years, cvState: cv };
 }
 
+/**
+ * Asked only when the job has no "How to apply" text (Job.applyInstructions):
+ * does the job description ask for anything beyond a CV? If so, an approval
+ * would go out without those steps, so it is left for a person instead.
+ */
+function buildExtraStepsRequest(description) {
+  return {
+    state: { job_description: clip(description, 6000) },
+    questions: {
+      extra_steps: noul(
+        'Does `job_description` ask applicants to do anything beyond sending their CV or résumé, such as a cover letter, statement of purpose, portfolio or work samples, references, a specific email subject line, an online form, a test or an assignment?',
+        {
+          true: 'The job description asks for at least one specific extra item or step when applying.',
+          false: 'Sending a CV (by email, link or button) is all it asks, or it says nothing about how to apply.',
+        }
+      ),
+    },
+  };
+}
+
 /** Fallback-only: which pre-written tips and strengths apply to this CV. */
 function buildBankRequest({ job, redacted }) {
   const questions = {};
@@ -190,4 +210,4 @@ function buildBankRequest({ job, redacted }) {
   return { state: { role: roleState(job), cv: buildCvState(redacted) }, questions };
 }
 
-module.exports = { buildRequests, buildBankRequest, buildCvState, yearsRequired, SHORTLIST_LEVELS };
+module.exports = { buildRequests, buildBankRequest, buildExtraStepsRequest, buildCvState, yearsRequired, SHORTLIST_LEVELS };

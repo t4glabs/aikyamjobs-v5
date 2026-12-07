@@ -48,6 +48,14 @@ module.exports = {
   // Guards (noul probabilities).
   IS_CV_MIN: 0.5,
   INSTRUCTIONS_IN_CV_MAX: 0.3,
+  // Job description spells out extra apply steps but the job has no "How to
+  // apply" text: at or above this, an approval is left for a person.
+  // Measured 2026-12-07: explicit steps (cover letter, portfolio, subject
+  // line, LinkedIn link) scored 0.94-1.00; the site's standard gated "Check
+  // your fit..." line 0.59; live gated descriptions 0.29-0.49 (their real
+  // apply steps are removed when a job is gated, so the field itself, filled
+  // when gating, is the main protection; this only catches leftovers).
+  EXTRA_STEPS_MIN: 0.85,
 
   // Fallback tips (when the Claude tip writer is unavailable): a bank tip or
   // strength is used at or above this.

@@ -169,7 +169,8 @@ export interface ReadResult {
   items?: ReadResultItem[];
   leadWithThese?: string | null;
   fixBeforeSending?: string | null;
-  applyTarget?: { url: string | null; email: string | null } | null;
+  /** instructions: extra steps the organisation asks for (Job > applyInstructions), approved only. */
+  applyTarget?: { url: string | null; email: string | null; instructions?: string | null } | null;
   recommendations?: Array<{ title: string; slug: string }>;
   /** True when Auto Assist made this decision (the page says an assist tool helped). */
   assisted?: boolean;

@@ -12,7 +12,7 @@ const config = require('./config');
 const { extractCvText } = require('./extract');
 const { buildProfile } = require('./profile');
 const { redactProfile } = require('./redact');
-const { buildRequests } = require('./questions');
+const { buildRequests, buildExtraStepsRequest } = require('./questions');
 const { askChunked } = require('./jev');
 const { decide } = require('./decide');
 
@@ -49,7 +49,8 @@ async function readCv({ buffer, ext, mime, applicantName, now, vocabulary }) {
 /**
  * @param {{
  *   cv: Awaited<ReturnType<typeof readCv>>,
- *   job: { title: string, companyName?: string|null, excerpt?: string|null, hasApplyTarget: boolean },
+ *   job: { title: string, companyName?: string|null, excerpt?: string|null, hasApplyTarget: boolean,
+ *          description?: string|null, applyInstructions?: string|null },
  *   items: Array<{label: string, required: boolean, weight: number}>,
  *   applicantChecked: boolean[],
  *   strictness?: 'careful'|'balanced'|'broad',
@@ -70,12 +71,16 @@ async function analyse({ cv, job, items, applicantChecked, strictness = 'balance
   }
 
   const requests = buildRequests({ job, items, redacted: cv.redacted });
-  const [main, holistic, kinds, ...years] = await Promise.all([
+  // Only when the job has no "How to apply" text but does have a description.
+  const checkExtraSteps = !!job.description && !(job.applyInstructions || '').trim();
+  const [main, holistic, kinds, extras, ...years] = await Promise.all([
     ask(requests.main),
     ask(requests.holistic),
     ask(requests.kinds),
+    checkExtraSteps ? ask(buildExtraStepsRequest(job.description)) : Promise.resolve(null),
     ...requests.years.map((y) => ask({ state: y.state, questions: y.questions })),
   ]);
+  const extraStepsProb = extras?.answers?.extra_steps?.noul ?? null;
 
   const yearsResolved = requests.years.map((y, n) => ({
     itemIndex: y.itemIndex,
@@ -91,11 +96,16 @@ async function analyse({ cv, job, items, applicantChecked, strictness = 'balance
     kindAnswers: kinds.answers,
     holistic: holistic.answers,
     years: yearsResolved,
-    guards: { parseStatus: cv.status, injectionSuspected: cv.injectionSuspected, hasApplyTarget: job.hasApplyTarget },
+    guards: {
+      parseStatus: cv.status,
+      injectionSuspected: cv.injectionSuspected,
+      hasApplyTarget: job.hasApplyTarget,
+      extraStepsUnrecorded: extraStepsProb != null && extraStepsProb >= config.EXTRA_STEPS_MIN,
+    },
     strictness,
   });
 
-  const responses = [main, holistic, kinds, ...years];
+  const responses = [main, holistic, kinds, ...(extras ? [extras] : []), ...years];
   return {
     ...base,
     model: main.model,
@@ -110,6 +120,7 @@ async function analyse({ cv, job, items, applicantChecked, strictness = 'balance
     items: result.items,
     guards: result.guards,
     seniority: holistic.answers.seniority?.probabilities || null,
+    extraStepsProb,
     years: yearsResolved.map((y) => ({
       itemIndex: y.itemIndex,
       yearsNeeded: y.yearsNeeded,

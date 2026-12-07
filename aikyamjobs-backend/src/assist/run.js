@@ -185,7 +185,14 @@ async function processApplication(strapi, documentId, { mode, settings }) {
     const cv = await getCv(strapi, app);
     const result = await analyse({
       cv,
-      job: { title: job.title, companyName: job.company?.name, excerpt: job.excerpt, hasApplyTarget: !!(job.applicationUrl || job.applicationEmail) },
+      job: {
+        title: job.title,
+        companyName: job.company?.name,
+        excerpt: job.excerpt,
+        description: job.description,
+        applyInstructions: job.applyInstructions,
+        hasApplyTarget: !!(job.applicationUrl || job.applicationEmail || job.applyInstructions),
+      },
       items,
       applicantChecked,
       strictness: settings.autoAssistStrictness || 'balanced',

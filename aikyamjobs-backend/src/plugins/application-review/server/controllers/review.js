@@ -188,6 +188,7 @@ module.exports = {
         })),
         applicationUrl: app.job?.applicationUrl || null,
         applicationEmail: app.job?.applicationEmail || null,
+        applyInstructions: app.job?.applyInstructions || null,
       },
       applicant: {
         id: app.applicant?.id,

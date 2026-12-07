@@ -1046,6 +1046,7 @@ export interface ApiJobJob extends Struct.CollectionTypeSchema {
   attributes: {
     applicationEmail: Schema.Attribute.Email;
     applicationUrl: Schema.Attribute.String;
+    applyInstructions: Schema.Attribute.Text & Schema.Attribute.Private;
     applyMode: Schema.Attribute.Enumeration<['auto', 'external', 'gated']> &
       Schema.Attribute.DefaultTo<'auto'>;
     categories: Schema.Attribute.Relation<
