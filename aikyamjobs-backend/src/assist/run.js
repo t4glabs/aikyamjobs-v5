@@ -146,6 +146,8 @@ async function draftTips({ decision, result, cv, job, items }) {
         },
         requirements,
         cv: result.cvState,
+        // Dated roles, so the writer gets a timeline worked out against today.
+        roles: cv.redacted?.roles || [],
       });
       return {
         source: 'claude',
