@@ -161,7 +161,7 @@ const Detail = ({ id, onBack }) => {
           <AssistPanel assist={assist} />
 
           {job.applyInstructions && (
-            <Alert variant="default" title="How to apply (sent with the approval email)">
+            <Alert variant="default" title="How to apply (will be added to the approval email)">
               {job.applyInstructions}
             </Alert>
           )}
