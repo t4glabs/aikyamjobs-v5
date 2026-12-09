@@ -52,7 +52,8 @@ The rest go to a person. To refit after changing questions, the Jev version or t
 |---|---|
 | `JEV_API_KEY` | Required for Shadow/Auto. |
 | `ANTHROPIC_API_KEY` | Tip writer. Without it, the shorter pre-written tips are used. |
-| `TELEGRAM_STAFF_CHAT_ID` | The staff group, e.g. `-4349114001`. The existing `TELEGRAM_BOT_TOKEN` bot must be a member. Check with `node scripts/assist-telegram-test.js`. |
+| `TELEGRAM_STAFF_CHAT_ID` | The staff group, `-1004349114001`. The existing `TELEGRAM_BOT_TOKEN` bot must be a member. Check with `node scripts/assist-telegram-test.js`. |
+| `TELEGRAM_STAFF_TOPIC_ID` | Optional. The group topic to post in, so General stays free: `1208` ("Application"), the first number after the group in a topic link (`t.me/c/4349114001/1208/1209`). If the topic is deleted or closed, posts fall back to General with a warning. |
 
 ## Tests
 

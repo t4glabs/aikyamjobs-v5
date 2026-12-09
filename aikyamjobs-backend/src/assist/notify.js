@@ -6,8 +6,10 @@
  *
  * Uses the existing aikyamjobs bot (TELEGRAM_BOT_TOKEN) through grammy's
  * plain Api client, so it works whether or not this process is the one
- * polling for bot updates. The group is TELEGRAM_STAFF_CHAT_ID (a basic
- * group id is negative, e.g. -4349114001). The bot must be a member.
+ * polling for bot updates. The group is TELEGRAM_STAFF_CHAT_ID (the staff
+ * supergroup, -1004349114001). The bot must be a member. Posts go to the
+ * group's "Application" topic when TELEGRAM_STAFF_TOPIC_ID is set (2026-12-09),
+ * keeping General for the team's own conversation.
  *
  * Messages never contain an applicant's name, email or phone: just the job,
  * the outcome and an admin link. Never throws (alerts must not break the
@@ -23,6 +25,13 @@ function getApi() {
   if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_STAFF_CHAT_ID) return null;
   if (!api) api = new Api(process.env.TELEGRAM_BOT_TOKEN);
   return api;
+}
+
+// The topic id is the first number after the group in a topic link:
+// t.me/c/4349114001/1208/1209 -> 1208. Unset = the group's General.
+function topicId() {
+  const n = Number(process.env.TELEGRAM_STAFF_TOPIC_ID);
+  return Number.isInteger(n) && n > 0 ? n : null;
 }
 
 function esc(text) {
@@ -50,14 +59,26 @@ async function send(html, { throttleKey, throttleMs = 60 * 60 * 1000 } = {}) {
     return false;
   }
   if (throttleKey && throttled(throttleKey, throttleMs)) return false;
+  const chat = process.env.TELEGRAM_STAFF_CHAT_ID;
+  const opts = { parse_mode: 'HTML', link_preview_options: { is_disabled: true } };
+  const topic = topicId();
   try {
-    await client.sendMessage(process.env.TELEGRAM_STAFF_CHAT_ID, html, {
-      parse_mode: 'HTML',
-      link_preview_options: { is_disabled: true },
-    });
+    await client.sendMessage(chat, html, topic ? { ...opts, message_thread_id: topic } : opts);
     return true;
   } catch (err) {
-    strapi.log.warn(`[auto-assist] telegram send failed: ${err.message || err}`);
+    const why = err.description || err.message || String(err);
+    // A deleted, closed or mistyped topic must not silence alerts: post in
+    // General instead, saying why, so someone fixes it.
+    if (topic && /thread not found|topic/i.test(why)) {
+      try {
+        await client.sendMessage(chat, `⚠️ Couldn't post in the Application topic (${esc(why)}), so posting here. Check TELEGRAM_STAFF_TOPIC_ID.\n\n${html}`, opts);
+        return true;
+      } catch (err2) {
+        strapi.log.warn(`[auto-assist] telegram send failed: ${err2.message || err2}`);
+        return false;
+      }
+    }
+    strapi.log.warn(`[auto-assist] telegram send failed: ${why}`);
     return false;
   }
 }
