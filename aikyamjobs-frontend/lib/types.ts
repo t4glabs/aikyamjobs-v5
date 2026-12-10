@@ -184,7 +184,7 @@ export interface Course {
     slug: string;
     duration?: string;
     location?: string;
-    mode?: 'full-time' | 'part-time' | 'online' | 'hybrid';
+    mode?: 'full-time' | 'part-time' | 'online' | 'offline' | 'hybrid';
     intake?: string;
     medium?: string;
     eligibility?: string;

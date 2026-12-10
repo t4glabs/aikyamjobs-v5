@@ -900,7 +900,7 @@ export interface ApiCourseCourse extends Struct.CollectionTypeSchema {
         maxLength: 60;
       }>;
     mode: Schema.Attribute.Enumeration<
-      ['full-time', 'part-time', 'online', 'hybrid']
+      ['full-time', 'part-time', 'online', 'offline', 'hybrid']
     > &
       Schema.Attribute.DefaultTo<'full-time'>;
     provider: Schema.Attribute.Relation<
