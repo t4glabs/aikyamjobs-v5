@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import BrandLockup from "./BrandLockup";
 import { getSiteSettings } from "@/lib/api";
 import { isSafeHref } from "@/lib/url-safety";
 
@@ -44,7 +44,7 @@ export default async function Footer() {
   const settingsResponse = await getSiteSettings().catch(() => null);
   const settings = settingsResponse?.data?.attributes;
 
-  const siteName = settings?.siteName || 'Aikyam Jobs';
+  const siteName = settings?.siteName || 'aikyam jobs';
   const tagline = settings?.footerTagline || 'Connecting talent with public interest technology opportunities.';
   const creditsLine = settings?.footerCreditsLine || '';
   const resourceLinks: Array<{ label: string; url: string }> = settings?.footerResourceLinks || [
@@ -63,19 +63,9 @@ export default async function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div>
-            <span className="inline-flex items-center gap-3 mb-3">
-              <Image
-                src="/logo/clasp-vector-bold-white.svg"
-                alt=""
-                width={24}
-                height={27}
-                className="block flex-none"
-                unoptimized
-              />
-              <span className="whitespace-nowrap text-[15px] font-semibold tracking-[0.02em] text-white">
-                aikyam <span className="font-normal tracking-[-0.02em]">jobs</span>
-              </span>
-            </span>
+            <div className="mb-3">
+              <BrandLockup tone="dark" />
+            </div>
             <p className="text-sm text-[#B8AFA9] leading-relaxed">{tagline}</p>
           </div>
 

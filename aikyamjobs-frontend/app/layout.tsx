@@ -45,11 +45,19 @@ export async function generateMetadata(): Promise<Metadata> {
       description: settings?.ogDescription || description,
       images: ogImageUrl ? [ogImageUrl] : undefined,
     },
+    // A favicon uploaded in Site Settings wins; otherwise use the aikyam
+    // jobs tile files from the brand sheet (public/logo/).
     icons: faviconUrl ? {
       icon: faviconUrl,
       shortcut: faviconUrl,
       apple: faviconUrl,
-    } : undefined,
+    } : {
+      icon: [
+        { url: '/logo/aikyam-jobs-tile.svg', type: 'image/svg+xml' },
+        { url: '/logo/aikyam-jobs-tile-32.png', sizes: '32x32', type: 'image/png' },
+      ],
+      apple: [{ url: '/logo/aikyam-jobs-tile-180.png', sizes: '180x180', type: 'image/png' }],
+    },
   };
 }
 

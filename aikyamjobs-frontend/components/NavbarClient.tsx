@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import BrandLockup from "./BrandLockup";
 import ApplicantNavIndicator from "./apply/ApplicantNavIndicator";
 import ApplicantMobileMenu from "./apply/ApplicantMobileMenu";
 
@@ -26,7 +27,7 @@ export default function NavbarClient({ logoUrl, siteName, brandColor, navLinks }
     <nav className="bg-white border-b border-gray-100">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
-          {/* Logo — Strapi logo if set, otherwise the brand lockup */}
+          {/* Logo — Strapi logo if set, otherwise the aikyam jobs lockup */}
           <Link href="/" aria-label={siteName} className="flex items-center" onClick={() => setOpen(false)}>
             {logoUrl ? (
               <Image
@@ -38,22 +39,7 @@ export default function NavbarClient({ logoUrl, siteName, brandColor, navLinks }
                 unoptimized
               />
             ) : (
-              <span
-                className="inline-flex items-center gap-[13px] rounded px-3 py-2.5"
-                style={{ background: brandColor }}
-              >
-                <Image
-                  src="/logo/clasp-vector-bold-white.svg"
-                  alt=""
-                  width={28}
-                  height={32}
-                  className="block flex-none"
-                  unoptimized
-                />
-                <span className="whitespace-nowrap text-[15px] font-semibold tracking-[0.02em] text-white">
-                  aikyam <span className="font-normal tracking-[-0.02em]">jobs</span>
-                </span>
-              </span>
+              <BrandLockup collapse />
             )}
           </Link>
 

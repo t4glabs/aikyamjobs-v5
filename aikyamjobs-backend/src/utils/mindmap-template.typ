@@ -70,11 +70,18 @@
   footer-descent: 35%,
   header: context {
     grid(
-      columns: (auto, auto, 1fr, auto),
+      columns: (auto, 1fr, auto),
       column-gutter: 5pt,
       align: horizon,
-      image("aikyamjobs-logo-dark.svg", height: 12pt),
-      text(size: 9.5pt, fill: ink)[#text(weight: 700)[aikyam] jobs],
+      // aikyam jobs lockup, print form per the brand sheet: the light tile,
+      // then the words in ink -- "aikyam" 600, "jobs" 300.
+      grid(
+        columns: (auto, auto),
+        column-gutter: 3pt,
+        align: horizon,
+        image("aikyam-jobs-tile.svg", height: 12pt),
+        text(size: 9pt, fill: rgb("#1F2421"))[#text(weight: 600)[aikyam] #text(weight: 300)[jobs]],
+      ),
       [],
       text(size: 8pt, fill: muted)[#if present(field(job, "companyName")) [#job.companyName · ]Job description],
     )

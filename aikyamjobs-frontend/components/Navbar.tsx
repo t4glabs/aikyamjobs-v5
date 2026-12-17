@@ -13,7 +13,7 @@ export default async function Navbar() {
   const settings = settingsResponse?.data?.attributes;
 
   const logoUrl = getStrapiMediaUrl(settings?.logo?.data?.attributes?.url) || null;
-  const siteName = settings?.siteName || 'Aikyam Jobs';
+  const siteName = settings?.siteName || 'aikyam jobs';
   const brandColor = settings?.primaryColor || '#111827';
   const navLinks = settings?.navLinks?.length ? settings.navLinks : DEFAULT_NAV_LINKS;
 

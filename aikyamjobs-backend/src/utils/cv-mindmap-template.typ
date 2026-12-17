@@ -50,7 +50,9 @@
       columns: (auto, 1fr, auto),
       align: horizon,
       column-gutter: 8pt,
-      image("aikyamjobs-logo-dark.svg", height: 11pt),
+      // aikyam jobs tile on its own (this PDF has no Figtree loaded, so no
+      // words; the tile standing alone is an allowed form of the logo).
+      image("aikyam-jobs-tile.svg", height: 11pt),
       [],
       [Candidate Mindmap],
     )
