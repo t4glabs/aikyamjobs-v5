@@ -17,6 +17,8 @@ import SaveJobButton from "@/components/apply/SaveJobButton";
 import ExternalApplyLink from "@/components/apply/ExternalApplyLink";
 import DownloadPdfLink from "@/components/apply/DownloadPdfLink";
 import SkillCards from "@/components/SkillCards";
+import FollowChannels from "@/components/FollowChannels";
+import { WHATSAPP_CHANNEL_ID } from "@/lib/channels";
 import { experienceLevelLabel, jobTypeLabel } from "@/lib/jobLabels";
 
 export async function generateMetadata({
@@ -84,9 +86,17 @@ export default async function JobDetailPage({
   const company = job.attributes.company?.data;
 
   const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL || '';
+  // The team used to end every JD with a typed "Follow our WhatsApp Channel"
+  // line; <FollowChannels> under the tags replaces it, so drop the typed copy.
+  // Matched on aikyamjobs' own channel id, so an org's own WhatsApp link in
+  // a JD is left alone.
+  const withoutChannelLine = (job.attributes.description || '')
+    .replace(new RegExp(`^[^\\n]*whatsapp\\.com/channel/${WHATSAPP_CHANNEL_ID}[^\\n]*\\n?`, 'gim'), '')
+    .trimEnd();
   const description = strapiUrl
-    ? (job.attributes.description || '').replace(/https?:\/\/localhost:\d+\/uploads\//g, `${strapiUrl}/uploads/`)
-    : (job.attributes.description || '');
+    ? withoutChannelLine.replace(/https?:\/\/localhost:\d+\/uploads\//g, `${strapiUrl}/uploads/`)
+    : withoutChannelLine;
+  const hasTags = (job.attributes.categories?.data?.length ?? 0) > 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -207,6 +217,8 @@ export default async function JobDetailPage({
                   </div>
                 </div>
               )}
+
+              <FollowChannels jobSlug={job.attributes.slug} className={hasTags ? 'mt-8' : ''} />
             </div>
           </div>
 

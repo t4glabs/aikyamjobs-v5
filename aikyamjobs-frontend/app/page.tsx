@@ -101,11 +101,11 @@ export default async function Home() {
                 Mumbai
               </Link>
               <Link
-                href="/jobs?location=Bangalore"
+                href="/jobs?location=Bengaluru"
                 prefetch={false}
                 className="inline-flex items-center h-9 px-4 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition"
               >
-                Bangalore
+                Bengaluru
               </Link>
               <Link
                 href="/jobs?location=Hyderabad"
