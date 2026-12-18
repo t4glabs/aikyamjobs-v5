@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "mcp_clients",
+  "info": {
+    "singularName": "mcp-client",
+    "pluralName": "mcp-clients",
+    "displayName": "Connector client"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    },
+    "content-type-builder": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "clientId": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "clientSecretHash": {
+      "type": "string",
+      "private": true
+    },
+    "clientName": {
+      "type": "string"
+    },
+    "redirectUris": {
+      "type": "json"
+    },
+    "tokenEndpointAuthMethod": {
+      "type": "string"
+    },
+    "lastUsedAt": {
+      "type": "datetime"
+    }
+  }
+}

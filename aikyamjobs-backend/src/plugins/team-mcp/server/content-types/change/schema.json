@@ -1,0 +1,76 @@
+{
+  "kind": "collectionType",
+  "collectionName": "mcp_changes",
+  "info": {
+    "singularName": "mcp-change",
+    "pluralName": "mcp-changes",
+    "displayName": "Connector change"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": true
+    },
+    "content-type-builder": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "changeId": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "changeStatus": {
+      "type": "enumeration",
+      "enum": [
+        "planned",
+        "applying",
+        "applied",
+        "reverting",
+        "reverted",
+        "expired"
+      ],
+      "default": "planned"
+    },
+    "summary": {
+      "type": "text"
+    },
+    "plannedBy": {
+      "type": "string"
+    },
+    "appliedBy": {
+      "type": "string"
+    },
+    "revertedBy": {
+      "type": "string"
+    },
+    "appliedAt": {
+      "type": "datetime"
+    },
+    "revertedAt": {
+      "type": "datetime"
+    },
+    "expiresAt": {
+      "type": "datetime"
+    },
+    "announce": {
+      "type": "boolean",
+      "default": false
+    },
+    "request": {
+      "type": "json"
+    },
+    "items": {
+      "type": "json"
+    },
+    "counts": {
+      "type": "json"
+    },
+    "runner": {
+      "type": "string"
+    }
+  }
+}

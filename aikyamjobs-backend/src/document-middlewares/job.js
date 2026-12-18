@@ -2,6 +2,7 @@
 
 const { notifyJobPublished } = require('../telegram/bot');
 const { regenerateJobMindmap, removeUnreferencedPdfs } = require('../utils/mindmapPdf');
+const { channelAnnouncementSuppressed } = require('../utils/announceContext');
 const { errors } = require('@strapi/utils');
 const { ApplicationError } = errors;
 
@@ -106,7 +107,7 @@ module.exports = (strapi) => {
         await regenerateJobMindmap(strapi, documentId, { source: 'published' }).catch((err) =>
           strapi.log.error('[mindmap] regenerateJobMindmap failed', err)
         );
-        if (!wasPublished) await notifyInBackground(strapi, documentId);
+        if (!wasPublished && !channelAnnouncementSuppressed()) await notifyInBackground(strapi, documentId);
       }
       return result;
     }
@@ -126,7 +127,7 @@ module.exports = (strapi) => {
       // The replaced published row is gone now, so the previous PDF file
       // is unreferenced and can go.
       if (pdf?.previousIds?.length) await removeUnreferencedPdfs(strapi, pdf.previousIds);
-      if (!previouslyPublished) await notifyInBackground(strapi, documentId);
+      if (!previouslyPublished && !channelAnnouncementSuppressed()) await notifyInBackground(strapi, documentId);
       return result;
     }
 

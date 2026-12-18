@@ -1,0 +1,11 @@
+{
+  "name": "team-mcp",
+  "version": "1.0.0",
+  "description": "Team connector for Claude (MCP over HTTPS with OAuth): lets allowlisted staff search jobs and make bulk changes through a preview -> apply -> revert changeset flow.",
+  "strapi": {
+    "kind": "plugin",
+    "name": "team-mcp",
+    "displayName": "Team connector (Claude)"
+  },
+  "main": "strapi-server.js"
+}

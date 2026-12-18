@@ -1723,6 +1723,204 @@ export interface PluginReviewWorkflowsWorkflowStage
   };
 }
 
+export interface PluginTeamMcpMcpChange extends Struct.CollectionTypeSchema {
+  collectionName: 'mcp_changes';
+  info: {
+    displayName: 'Connector change';
+    pluralName: 'mcp-changes';
+    singularName: 'mcp-change';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: true;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    announce: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    appliedAt: Schema.Attribute.DateTime;
+    appliedBy: Schema.Attribute.String;
+    changeId: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    changeStatus: Schema.Attribute.Enumeration<
+      ['planned', 'applying', 'applied', 'reverting', 'reverted', 'expired']
+    > &
+      Schema.Attribute.DefaultTo<'planned'>;
+    counts: Schema.Attribute.JSON;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    expiresAt: Schema.Attribute.DateTime;
+    items: Schema.Attribute.JSON;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'plugin::team-mcp.mcp-change'
+    > &
+      Schema.Attribute.Private;
+    plannedBy: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    request: Schema.Attribute.JSON;
+    revertedAt: Schema.Attribute.DateTime;
+    revertedBy: Schema.Attribute.String;
+    runner: Schema.Attribute.String;
+    summary: Schema.Attribute.Text;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface PluginTeamMcpMcpClient extends Struct.CollectionTypeSchema {
+  collectionName: 'mcp_clients';
+  info: {
+    displayName: 'Connector client';
+    pluralName: 'mcp-clients';
+    singularName: 'mcp-client';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    clientId: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    clientName: Schema.Attribute.String;
+    clientSecretHash: Schema.Attribute.String & Schema.Attribute.Private;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    lastUsedAt: Schema.Attribute.DateTime;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'plugin::team-mcp.mcp-client'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    redirectUris: Schema.Attribute.JSON;
+    tokenEndpointAuthMethod: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface PluginTeamMcpMcpLogin extends Struct.CollectionTypeSchema {
+  collectionName: 'mcp_logins';
+  info: {
+    displayName: 'Connector sign-in';
+    pluralName: 'mcp-logins';
+    singularName: 'mcp-login';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    authCodeExpiresAt: Schema.Attribute.DateTime;
+    authCodeHash: Schema.Attribute.String & Schema.Attribute.Private;
+    authCodeUsedAt: Schema.Attribute.DateTime;
+    clientId: Schema.Attribute.String;
+    codeAttempts: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    codeChallenge: Schema.Attribute.String;
+    codeExpiresAt: Schema.Attribute.DateTime;
+    codeHash: Schema.Attribute.String & Schema.Attribute.Private;
+    codesSent: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.String;
+    expiresAt: Schema.Attribute.DateTime;
+    failedCodes: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'plugin::team-mcp.mcp-login'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    redirectUri: Schema.Attribute.Text;
+    requestId: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    resource: Schema.Attribute.String;
+    scope: Schema.Attribute.String;
+    sessionId: Schema.Attribute.Integer;
+    state: Schema.Attribute.Text;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface PluginTeamMcpMcpSession extends Struct.CollectionTypeSchema {
+  collectionName: 'mcp_sessions';
+  info: {
+    displayName: 'Connector session';
+    pluralName: 'mcp-sessions';
+    singularName: 'mcp-session';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: true;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    absoluteExpiresAt: Schema.Attribute.DateTime;
+    accessExpiresAt: Schema.Attribute.DateTime;
+    accessTokenHash: Schema.Attribute.String & Schema.Attribute.Private;
+    clientId: Schema.Attribute.String;
+    clientName: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.String;
+    lastUsedAt: Schema.Attribute.DateTime;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'plugin::team-mcp.mcp-session'
+    > &
+      Schema.Attribute.Private;
+    prevRefreshTokenHash: Schema.Attribute.String & Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    refreshExpiresAt: Schema.Attribute.DateTime;
+    refreshTokenHash: Schema.Attribute.String & Schema.Attribute.Private;
+    revoked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface PluginUploadFile extends Struct.CollectionTypeSchema {
   collectionName: 'files';
   info: {
@@ -2021,6 +2219,10 @@ declare module '@strapi/strapi' {
       'plugin::i18n.locale': PluginI18NLocale;
       'plugin::review-workflows.workflow': PluginReviewWorkflowsWorkflow;
       'plugin::review-workflows.workflow-stage': PluginReviewWorkflowsWorkflowStage;
+      'plugin::team-mcp.mcp-change': PluginTeamMcpMcpChange;
+      'plugin::team-mcp.mcp-client': PluginTeamMcpMcpClient;
+      'plugin::team-mcp.mcp-login': PluginTeamMcpMcpLogin;
+      'plugin::team-mcp.mcp-session': PluginTeamMcpMcpSession;
       'plugin::upload.file': PluginUploadFile;
       'plugin::upload.folder': PluginUploadFolder;
       'plugin::users-permissions.permission': PluginUsersPermissionsPermission;

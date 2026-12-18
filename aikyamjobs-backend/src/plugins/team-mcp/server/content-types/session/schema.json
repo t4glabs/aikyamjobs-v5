@@ -1,0 +1,59 @@
+{
+  "kind": "collectionType",
+  "collectionName": "mcp_sessions",
+  "info": {
+    "singularName": "mcp-session",
+    "pluralName": "mcp-sessions",
+    "displayName": "Connector session"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": true
+    },
+    "content-type-builder": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "email": {
+      "type": "string"
+    },
+    "clientId": {
+      "type": "string"
+    },
+    "clientName": {
+      "type": "string"
+    },
+    "revoked": {
+      "type": "boolean",
+      "default": false
+    },
+    "accessTokenHash": {
+      "type": "string",
+      "private": true
+    },
+    "accessExpiresAt": {
+      "type": "datetime"
+    },
+    "refreshTokenHash": {
+      "type": "string",
+      "private": true
+    },
+    "prevRefreshTokenHash": {
+      "type": "string",
+      "private": true
+    },
+    "refreshExpiresAt": {
+      "type": "datetime"
+    },
+    "absoluteExpiresAt": {
+      "type": "datetime"
+    },
+    "lastUsedAt": {
+      "type": "datetime"
+    }
+  }
+}

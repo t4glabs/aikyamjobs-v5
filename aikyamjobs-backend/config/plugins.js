@@ -11,6 +11,13 @@ module.exports = ({ env }) => ({
     enabled: true,
     resolve: './src/plugins/plausible-dashboard',
   },
+  // Claude team connector (MCP + OAuth). Off unless MCP_PUBLIC_URL,
+  // MCP_ALLOWED_EMAILS and (in production) MCP_GATEWAY_SECRET are set --
+  // see src/plugins/team-mcp/README.md.
+  'team-mcp': {
+    enabled: true,
+    resolve: './src/plugins/team-mcp',
+  },
   upload: {
     config: {
       provider: 'local',

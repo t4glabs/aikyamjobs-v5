@@ -1,0 +1,83 @@
+{
+  "kind": "collectionType",
+  "collectionName": "mcp_logins",
+  "info": {
+    "singularName": "mcp-login",
+    "pluralName": "mcp-logins",
+    "displayName": "Connector sign-in"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    },
+    "content-type-builder": {
+      "visible": false
+    }
+  },
+  "attributes": {
+    "requestId": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "clientId": {
+      "type": "string"
+    },
+    "redirectUri": {
+      "type": "text"
+    },
+    "state": {
+      "type": "text"
+    },
+    "codeChallenge": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "resource": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "codeHash": {
+      "type": "string",
+      "private": true
+    },
+    "codeExpiresAt": {
+      "type": "datetime"
+    },
+    "codeAttempts": {
+      "type": "integer",
+      "default": 0
+    },
+    "failedCodes": {
+      "type": "integer",
+      "default": 0
+    },
+    "codesSent": {
+      "type": "integer",
+      "default": 0
+    },
+    "authCodeHash": {
+      "type": "string",
+      "private": true
+    },
+    "authCodeExpiresAt": {
+      "type": "datetime"
+    },
+    "authCodeUsedAt": {
+      "type": "datetime"
+    },
+    "sessionId": {
+      "type": "integer"
+    },
+    "expiresAt": {
+      "type": "datetime"
+    }
+  }
+}
