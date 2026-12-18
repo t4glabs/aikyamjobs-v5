@@ -10,6 +10,7 @@ import Script from "next/script";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import SiteNotice from "@/components/SiteNotice";
 import { getSiteSettings, getStrapiMediaUrl } from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -76,6 +77,7 @@ export default async function RootLayout({
       style={{ '--brand': primaryColor } as React.CSSProperties}
     >
       <body className="min-h-full flex flex-col">
+        <SiteNotice />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
