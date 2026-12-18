@@ -131,14 +131,14 @@ each job's before/after, applied/reverted). Sign-ins are in **MCP session**.
    requests to `mcp.aikyamjobs.org` and add a skip rule for that host.
 2. **Secret:** `openssl rand -hex 32` once. The same value goes in nginx
    (step 3) and `.env` (step 4). Don't commit it anywhere.
-3. **nginx:** copy `deployment-configs/nginx-mcp.aikyamjobs.org.conf` to
+3. **nginx:** first get the certificate:
+   `sudo certbot certonly --nginx -d mcp.aikyamjobs.org`. If Cloudflare's
+   "Always Use HTTPS" blocks the check, set the record to DNS-only while it
+   runs. Then copy `deployment-configs/nginx-mcp.aikyamjobs.org.conf` to
    `/etc/nginx/sites-available/mcp.aikyamjobs.org` and replace
    `REPLACE_WITH_MCP_GATEWAY_SECRET` with the secret. Make it root-only
-   (`chmod 600`), symlink it into `sites-enabled`, then:
-   ```
-   sudo nginx -t && sudo systemctl reload nginx
-   sudo certbot --nginx -d mcp.aikyamjobs.org
-   ```
+   (`chmod 600`), symlink it into `sites-enabled`, then
+   `sudo nginx -t && sudo systemctl reload nginx`.
 4. **Backend `.env`:**
    ```
    MCP_PUBLIC_URL=https://mcp.aikyamjobs.org
