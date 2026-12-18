@@ -51,8 +51,8 @@ module.exports = createCoreController('api::applicant.applicant', ({ strapi }) =
   /**
    * Step 1 of magic-link: create/find the applicant by email, stash a hashed
    * one-time token, and email the sign-in link. Always returns { ok: true }
-   * regardless of whether the email existed (no account enumeration). The link
-   * is also logged so local dev works without Mailgun configured.
+   * regardless of whether the email existed (no account enumeration). Only in
+   * local dev with Mailgun unset is the link itself logged.
    */
   async requestLink(ctx) {
     const { email, name, redirect } = ctx.request.body || {};
@@ -115,15 +115,23 @@ module.exports = createCoreController('api::applicant.applicant', ({ strapi }) =
       normEmail
     )}&token=${rawToken}${redirectPart}`;
 
-    strapi.log.info(`[apply] magic link for ${normEmail}: ${link}`);
-
-    await sendEmail({
+    const sent = await sendEmail({
       to: normEmail,
       replyTo: await getNotifyEmail(),
       subject: 'Your sign-in link',
       text: `Tap below to carry on where you left off:\n\n${link}\n\nWorks on any device, for the next ${TOKEN_TTL_MIN} minutes. If you didn't ask for this, ignore it.`,
       html: `<p>Tap below to carry on where you left off.</p><p style="margin:24px 0"><a href="${link}" style="background-color:#AE4634;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">Continue →</a></p><p style="color:#666;font-size:13px">Works on any device, for the next ${TOKEN_TTL_MIN} minutes. If you didn't ask for this, ignore it.</p><p style="color:#999;font-size:12px">Button not working? Paste this in your browser:<br><a href="${link}" style="color:#999">${link}</a></p>`,
     });
+
+    // The link is a working sign-in until it expires, so it stays out of the
+    // log. The one exception is local dev with Mailgun unset, where the log is
+    // the only way to get it.
+    if (sent?.skipped && process.env.NODE_ENV !== 'production') {
+      strapi.log.info(`[apply] (dev) magic link for ${normEmail}: ${link}`);
+    } else {
+      const outcome = sent?.ok ? 'emailed' : sent?.skipped ? 'not emailed: Mailgun not configured' : 'email failed';
+      strapi.log.info(`[apply] sign-in link for ${normEmail} (${outcome})`);
+    }
 
     return { ok: true };
   },
